@@ -1,51 +1,48 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container mt-4">
+<div class="container my-4" style="max-width: 680px;">
+    <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+        <h2 class="text-primary fw-bold mb-2">Schedule Interview</h2>
+        <p class="text-muted mb-3">
+            <strong>Applicant:</strong> {{ application.applicant.user.username }}<br>
+            <strong>Job:</strong> {{ application.job.title }} ({{ application.job.company }})
+        </p>
 
-    <h2 class="text-primary fw-bold">Schedule Interview</h2>
+        {% if form.errors %}
+            <div class="alert alert-danger">{{ form.errors }}</div>
+        {% endif %}
 
-    <p>
-        <strong>Applicant:</strong> {{ application.applicant.username }} <br>
-        <strong>Job:</strong> {{ application.job.title }}
-    </p>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Interview Date</label>
+                    {{ form.date }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Interview Time</label>
+                    {{ form.time }}
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label fw-semibold">Interview Mode</label>
+                    {{ form.mode }}
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label fw-semibold">Meeting Link (if online)</label>
+                    {{ form.meeting_link }}
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label fw-semibold">Message for Freelancer</label>
+                    {{ form.message }}
+                </div>
+            </div>
 
-    <hr>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        <div class="mb-3">
-            <label class="form-label">Interview Date</label>
-            {{ form.date }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Interview Time</label>
-            {{ form.time }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Interview Mode</label>
-            {{ form.mode }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Meeting Link (if online)</label>
-            {{ form.meeting_link }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Message for Freelancer</label>
-            {{ form.message }}
-        </div>
-
-        <button class="btn btn-primary">Schedule Interview</button>
-        <a href="{% url 'manage_applicants' application.job.id %}" class="btn btn-secondary ms-2">
-            Back
-        </a>
-    </form>
-
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Schedule Interview</button>
+                <a href="{% url 'manage_applicants' application.job.id %}" class="btn btn-outline-secondary">Back</a>
+            </div>
+        </form>
+    </div>
 </div>
-
 {% endblock %}

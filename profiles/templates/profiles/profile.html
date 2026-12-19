@@ -1,190 +1,172 @@
 {% extends "base.html" %}
-
 {% block content %}
 
 <style>
-    /* ---------- PROFILE PAGE STYLING ---------- */
-
-    .profile-header {
-        text-align: center;
-        padding: 30px 0;
-    }
-
     .profile-card {
-        border-radius: 16px;
-        background: linear-gradient(135deg, #f0f7ff, #f5fff7);
-        padding: 35px;
-        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        border-radius: 18px;
+        background: #ffffff;
+        padding: 32px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
-
-    .avatar {
-        width: 130px;
-        height: 130px;
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
         border-radius: 50%;
-        object-fit: cover;
-        border: 4px solid #e6f0ff;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        transition: 0.3s;
+        background: linear-gradient(135deg, #0d6efd, #10b981);
+        color: #fff;
+        font-size: 40px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
     }
-    .avatar:hover {
-        transform: scale(1.05);
+    .skill-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #e8f0fe;
+        color: #0d6efd;
+        font-size: 13px;
+        font-weight: 500;
+        margin: 4px 6px 4px 0;
     }
-
-    .divider {
-        height: 2px;
-        background: linear-gradient(90deg, #0d6efd, transparent);
-        margin: 25px 0;
-    }
-
-    /* ---------- PROJECT CARDS ---------- */
-
     .project-card {
-        border-radius: 15px;
+        border-radius: 14px;
         overflow: hidden;
-        transition: 0.3s;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
     }
-
-    .project-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 26px rgba(0,0,0,0.15);
-    }
-
     .project-img {
         height: 170px;
         width: 100%;
         object-fit: cover;
     }
-
-    .project-title {
-        font-weight: 600;
-        font-size: 18px;
-    }
-
-    /* Soft badge for project buttons */
-    .btn-soft {
-        border-radius: 8px;
-        padding: 5px 14px;
-    }
 </style>
 
-
-<div class="container mt-5">
-
+<div class="container my-4" style="max-width: 1000px;">
     <div class="profile-card">
-
-        <!-- =========================
-             PROFILE HEADER
-        =========================== -->
-        <div class="profile-header">
-
-            {% if profile.profile_photo %}
-                <img src="{{ profile.profile_photo.url }}" class="avatar">
-            {% else %}
-                <div style="font-size: 90px;">👤</div>
-            {% endif %}
-
-            <h2 class="fw-bold mt-3">{{ profile.full_name }}</h2>
-            <p class="text-muted">@{{ profile.user.username }} — Freelancer</p>
-        </div>
-
-
-        <!-- =========================
-             ABOUT SECTION
-        =========================== -->
-        <div class="divider"></div>
-
-        <h4 class="fw-semibold">About</h4>
-
-        <p><strong>Email:</strong> {{ profile.user.email }}</p>
-
-        <p><strong>Location:</strong>
-            {% if profile.location %}
-                {{ profile.location }}
-            {% else %}
-                <span class="text-muted">Not added</span>
-            {% endif %}
-        </p>
-
-        <p><strong>Bio:</strong><br>
-            {% if profile.bio %}
-                {{ profile.bio }}
-            {% else %}
-                <span class="text-muted">No bio added yet.</span>
-            {% endif %}
-        </p>
-
-        <p><strong>Portfolio Website:</strong><br>
-            {% if profile.portfolio_link %}
-                <a href="{{ profile.portfolio_link }}" target="_blank">
-                    {{ profile.portfolio_link }}
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <div class="profile-avatar">{{ profile.user.username|slice:":1"|upper }}</div>
+            <h2 class="fw-bold mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h2>
+            <p class="text-muted mb-2">@{{ profile.user.username }} · Freelancer</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a href="{% url 'edit_freelancer_profile' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Profile
                 </a>
-            {% else %}
-                <span class="text-muted">Not added</span>
-            {% endif %}
-        </p>
-
-        <p><strong>Joined on:</strong> {{ profile.created_at|date:"F j, Y" }}</p>
-
-        <div class="text-end mb-2">
-            <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+                <a href="{% url 'freelancer_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                    Back to Dashboard
+                </a>
+            </div>
         </div>
 
+        <hr>
 
-        <!-- =========================
-             PROJECTS SECTION
-        =========================== -->
-        <div class="divider"></div>
+        <!-- About Grid -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <h5 class="fw-semibold">About</h5>
+                <p class="text-muted">
+                    {% if profile.bio %}{{ profile.bio }}{% else %}No bio added yet.{% endif %}
+                </p>
+                {% if profile.portfolio %}
+                    <p class="mb-0">
+                        <strong>Portfolio Website:</strong>
+                        <a href="{{ profile.portfolio }}" target="_blank" rel="noopener">{{ profile.portfolio }}</a>
+                    </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <div class="bg-light rounded p-3 h-100">
+                    <p class="mb-2 small"><strong>Email:</strong> {{ profile.user.email|default:"Not provided" }}</p>
+                    <p class="mb-2 small"><strong>Location:</strong> {{ profile.location|default:"Not added" }}</p>
+                    <p class="mb-2 small"><strong>Experience:</strong> {{ profile.get_experience_level_display|default:"Not set" }}</p>
+                    <p class="mb-2 small"><strong>Years:</strong> {% if profile.years_of_experience is not None %}{{ profile.years_of_experience }} yrs{% else %}Not set{% endif %}</p>
+                    <p class="mb-2 small"><strong>Hourly Rate:</strong> {% if profile.hourly_rate %}₹{{ profile.hourly_rate }}/hr{% else %}Not set{% endif %}</p>
+                    <p class="mb-0 small"><strong>Availability:</strong> {{ profile.get_availability_display|default:"Not set" }}</p>
+                </div>
+            </div>
+        </div>
 
-        <div class="d-flex justify-content-between align-items-center">
-            <h4 class="fw-semibold">Portfolio Projects</h4>
+        <hr>
+
+        <!-- Skills Section -->
+        <div class="mb-4">
+            <h5 class="fw-semibold mb-2"><i class="bi bi-tools me-1 text-primary"></i>My Skills</h5>
+            <p class="text-muted small">Add skills to unlock personalized job recommendations and help recruiters find you.</p>
+
+            <div class="mb-3">
+                {% if skills %}
+                    {% for entry in skills %}
+                        <span class="skill-pill">
+                            {{ entry.skill.name }}
+                            {% if entry.is_verified %}
+                                <i class="bi bi-patch-check-fill text-success" title="Verified"></i>
+                            {% endif %}
+                            <a href="{% url 'remove_skill' entry.id %}" class="text-danger text-decoration-none fw-bold ms-1" title="Remove skill">×</a>
+                        </span>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-0">No skills added yet.</p>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'add_skill' %}" class="row g-2 align-items-center">
+                {% csrf_token %}
+                <div class="col-md-4">
+                    {{ skill_form.skill }}
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="custom_skill" class="form-control" placeholder="Or type a new skill (e.g. FastAPI)">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-success w-100">+ Add Skill</button>
+                </div>
+            </form>
+        </div>
+
+        <hr>
+
+        <!-- Portfolio Projects -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-semibold mb-0"><i class="bi bi-folder2-open me-1 text-primary"></i>Portfolio Projects</h5>
             <a href="{% url 'add_project' %}" class="btn btn-success btn-sm">+ Add Project</a>
         </div>
 
-        {% if profile.projects.all %}
-        <div class="row mt-4">
-
-            {% for project in profile.projects.all %}
-            <div class="col-md-4 mb-4">
-                <div class="project-card">
-
-                    {% if project.image %}
-                        <img src="{{ project.image.url }}" class="project-img">
-                    {% endif %}
-
-                    <div class="p-3">
-                        <div class="project-title">{{ project.title }}</div>
-                        <p class="text-muted small mt-1">
-                            {{ project.description|truncatechars:90 }}
-                        </p>
-
-                        {% if project.project_link %}
-                        <a href="{{ project.project_link }}" target="_blank" class="text-primary small">
-                            View Project →
-                        </a>
-                        {% endif %}
+        {% if projects %}
+            <div class="row g-3">
+                {% for project in projects %}
+                    <div class="col-md-4">
+                        <div class="project-card">
+                            {% if project.image %}
+                                <img src="{{ project.image.url }}" class="project-img" alt="{{ project.title }}">
+                            {% endif %}
+                            <div class="p-3 flex-grow-1">
+                                <h6 class="fw-bold mb-1">{{ project.title }}</h6>
+                                <p class="text-muted small mb-2">{{ project.description|truncatechars:100 }}</p>
+                                {% if project.project_link %}
+                                    <a href="{{ project.project_link }}" target="_blank" rel="noopener" class="small text-primary">
+                                        View Project →
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="px-3 pb-3 d-flex justify-content-between">
+                                <a href="{% url 'edit_project' project.id %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                                <a href="{% url 'delete_project' project.id %}" class="btn btn-outline-danger btn-sm">Delete</a>
+                            </div>
+                        </div>
                     </div>
-
-                    <div class="p-3 d-flex justify-content-between">
-                        <a href="{% url 'edit_project' project.id %}" class="btn btn-outline-primary btn-sm btn-soft">
-                            Edit
-                        </a>
-                        <a href="{% url 'delete_project' project.id %}" class="btn btn-outline-danger btn-sm btn-soft">
-                            Delete
-                        </a>
-                    </div>
-
-                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
-
-        </div>
-
         {% else %}
-            <p class="text-muted mt-3">No projects added yet.</p>
+            <p class="text-muted mb-0">No portfolio projects added yet.</p>
         {% endif %}
-
     </div>
 </div>
-
 {% endblock %}

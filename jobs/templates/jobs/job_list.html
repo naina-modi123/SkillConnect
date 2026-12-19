@@ -3,43 +3,30 @@
 
 <style>
 .jobs-hero {
-    padding: 25px 20px;
+    padding: 28px 24px;
     border-radius: 18px;
     background: linear-gradient(120deg, #eef2ff, #e0f7ff);
-    margin-bottom: 25px;
-}
-.filter-pill {
-    border-radius: 999px;
-    padding: 8px 14px;
-    border: 1px solid #ddd;
-    background: white;
-    font-size: 14px;
+    margin-bottom: 24px;
 }
 .job-card {
     border-radius: 16px;
     padding: 20px;
     background: white;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-    transition: 0.25s;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 .job-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(0,0,0,0.12);
 }
-.job-title {
-    font-size: 20px;
-    font-weight: 700;
-}
-.badge-jobtype {
-    border-radius: 20px;
-    padding: 4px 10px;
-    font-size: 12px;
-}
+.job-title { font-size: 19px; font-weight: 700; }
 .badge-skill {
     background: #e3f2fd;
     color: #0d6efd;
-    padding: 6px 12px;
+    padding: 4px 10px;
     border-radius: 999px;
     margin: 3px 4px 0 0;
     font-size: 12px;
@@ -47,26 +34,27 @@
 }
 </style>
 
-<div class="container mt-4">
-
-    <!-- Search & Filters -->
+<div class="container mt-3">
     <div class="jobs-hero">
-        <h2 class="fw-bold mb-2">Find Your Next Opportunity</h2>
-        <p class="text-muted">Search and filter jobs based on your skills, location, and salary preferences.</p>
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
+            <div>
+                <h2 class="fw-bold mb-1">Find Your Next Opportunity</h2>
+                <p class="text-muted mb-0">Search and filter jobs by skills, location, type, and salary.</p>
+            </div>
+            {% if user.is_authenticated and user.role == "recruiter" %}
+                <a href="{% url 'post_job' %}" class="btn btn-success mt-2 mt-md-0">
+                    <i class="bi bi-plus-circle me-1"></i>Post a Job
+                </a>
+            {% endif %}
+        </div>
 
-        <form method="get" class="row g-2">
-
+        <form method="get" class="row g-2 mt-2">
             <div class="col-md-4">
-                <input type="text" name="q" class="form-control"
-                       placeholder="Search title, company, skills"
-                       value="{{ q }}">
+                <input type="text" name="q" class="form-control" placeholder="Search title, company, skills" value="{{ q }}">
             </div>
-
             <div class="col-md-3">
-                <input type="text" name="location" class="form-control"
-                       placeholder="Location" value="{{ selected_location }}">
+                <input type="text" name="location" class="form-control" placeholder="Location" value="{{ selected_location }}">
             </div>
-
             <div class="col-md-2">
                 <select name="job_type" class="form-select">
                     <option value="">Job Type</option>
@@ -77,73 +65,80 @@
                     <option value="contract" {% if selected_job_type == "contract" %}selected{% endif %}>Contract</option>
                 </select>
             </div>
-
             <div class="col-md-2">
-                <input type="number" name="min_salary" class="form-control"
-                       placeholder="Min Salary" value="{{ min_salary }}">
+                <input type="number" name="min_salary" class="form-control" placeholder="Min Salary" value="{{ min_salary }}">
             </div>
-
             <div class="col-md-1 d-grid">
-                <button type="submit" class="btn btn-primary">🔍</button>
+                <button type="submit" class="btn btn-primary" aria-label="Search"><i class="bi bi-search"></i></button>
             </div>
         </form>
     </div>
 
-
-    <!-- Job Results -->
     {% if jobs %}
         <div class="row g-4">
             {% for job in jobs %}
-            <div class="col-md-4">
+            <div class="col-md-6 col-lg-4">
                 <div class="job-card">
-
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
                         <div>
-                            <h4 class="job-title">{{ job.title }}</h4>
-                            <p class="text-muted">{{ job.company }} • {{ job.location }}</p>
+                            <h4 class="job-title mb-1">{{ job.title }}</h4>
+                            <p class="text-muted small mb-2">{{ job.company }} • {{ job.location }}</p>
                         </div>
-
-                        <span class="badge bg-light text-dark badge-jobtype">
-                            {{ job.get_job_type_display }}
-                        </span>
+                        <span class="badge bg-info text-dark rounded-pill">{{ job.get_job_type_display }}</span>
                     </div>
 
-                    <p><strong>Salary:</strong>
-                        {% if job.salary %}
-                            ₹{{ job.salary }}
-                        {% else %}
-                            Not specified
-                        {% endif %}
+                    <p class="small mb-2">
+                        <strong>Salary:</strong>
+                        {% if job.salary %}₹{{ job.salary }}{% else %}Not specified{% endif %}
                     </p>
 
-                    <!-- ⭐ FIXED SKILL TAGS -->
-                    {% if job.skill_list %}
-                        <div class="mt-2">
-                            {% for skill in job.skill_list %}
-                                <span class="badge-skill">{{ skill }}</span>
+                    <p class="small text-muted mb-2">{{ job.description|truncatechars:110 }}</p>
+
+                    {% if job.skills.all %}
+                        <div class="mb-2">
+                            {% for skill in job.skills.all %}
+                                <span class="badge-skill">{{ skill.name }}</span>
                             {% endfor %}
                         </div>
                     {% endif %}
 
-                    <p class="text-muted small mt-2">
-                        Posted on {{ job.created_at|date:"M d, Y" }}
-                    </p>
-
-                    <a href="{% url 'job_detail' job.id %}"
-                       class="btn btn-outline-primary w-100 mt-2">
-                        View Details →
-                    </a>
-
+                    <div class="mt-auto pt-2">
+                        <p class="text-muted small mb-2">
+                            Posted {{ job.created_at|date:"M d, Y" }} · Deadline {{ job.last_date|date:"M d, Y" }}
+                        </p>
+                        <a href="{% url 'job_detail' job.id %}" class="btn btn-outline-primary w-100">
+                            View Details →
+                        </a>
+                    </div>
                 </div>
             </div>
             {% endfor %}
         </div>
+
+        {% if jobs.has_other_pages %}
+            <nav class="mt-4" aria-label="Job pagination">
+                <ul class="pagination justify-content-center">
+                    {% if jobs.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ jobs.previous_page_number }}&q={{ q }}&location={{ selected_location }}&job_type={{ selected_job_type }}&min_salary={{ min_salary }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Page {{ jobs.number }} of {{ jobs.paginator.num_pages }}</span>
+                    </li>
+                    {% if jobs.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ jobs.next_page_number }}&q={{ q }}&location={{ selected_location }}&job_type={{ selected_job_type }}&min_salary={{ min_salary }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
     {% else %}
-        <p class="text-center text-muted mt-5">
-            No jobs match your filters. Try adjusting your search.
-        </p>
+        <div class="card border-0 shadow-sm p-5 text-center">
+            <p class="text-muted mb-3">No jobs match your filters. Try adjusting your search.</p>
+            <a href="{% url 'job_list' %}" class="btn btn-outline-primary btn-sm">Clear Filters</a>
+        </div>
     {% endif %}
-
 </div>
-
 {% endblock %}

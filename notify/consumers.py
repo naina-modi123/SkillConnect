@@ -1,54 +1,31 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 
+
 class NotificationConsumer(AsyncWebsocketConsumer):
     async def connect(self):
-        if not self.scope["user"].is_authenticated:
+        user = self.scope.get("user")
+        if not user or not user.is_authenticated:
+            self.group_name = None
             await self.close()
-        else:
-            self.group_name = f"user_{self.scope['user'].id}"
+            return
 
-            await self.channel_layer.group_add(
-                self.group_name,
-                self.channel_name
-            )
-
-            await self.accept()
+        self.group_name = f"user_{user.id}"
+        await self.channel_layer.group_add(
+            self.group_name,
+            self.channel_name,
+        )
+        await self.accept()
 
     async def disconnect(self, close_code):
-        await self.channel_layer.group_discard(
-            self.group_name,
-            self.channel_name
-        )
+        if getattr(self, "group_name", None):
+            await self.channel_layer.group_discard(
+                self.group_name,
+                self.channel_name,
+            )
 
     async def send_notification(self, event):
         await self.send(text_data=json.dumps({
             "message": event["message"],
-            "url": event.get("url", "")
-        }))
-
-import json
-from channels.generic.websocket import AsyncWebsocketConsumer
-
-class NotificationConsumer(AsyncWebsocketConsumer):
-
-    async def connect(self):
-        self.group_name = f"user_{self.scope['user'].id}"
-
-        await self.channel_layer.group_add(
-            self.group_name,
-            self.channel_name
-        )
-
-        await self.accept()
-
-    async def disconnect(self, close_code):
-        await self.channel_layer.group_discard(
-            self.group_name,
-            self.channel_name
-        )
-
-    async def send_notification(self, event):
-        await self.send(text_data=json.dumps({
-            "message": event["message"]
+            "url": event.get("url", ""),
         }))

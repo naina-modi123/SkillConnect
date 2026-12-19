@@ -1,34 +1,27 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-
-from jobs.models import Job, JobApplication
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from .models import Notification
 
 
-# ---------------------------------------------------------
-# CREATE NOTIFICATION
-# ---------------------------------------------------------
-def create_notification(user, message):
-    Notification.objects.create(
+def create_notification(user, message, url=""):
+    """Create a persistent notification and best-effort push over WebSockets."""
+    notif = Notification.objects.create(
         user=user,
-        message=message
+        message=message[:255],
+        url=url[:255] if url else "",
     )
-
-
-# ---------------------------------------------------------
-# RECRUITER DASHBOARD
-# ---------------------------------------------------------
-@login_required
-def recruiter_dashboard(request):
-    if request.user.role != "recruiter":
-        messages.error(request, "Only recruiters can access this page.")
-        return redirect("job_list")
-
-    jobs = Job.objects.filter(posted_by=request.user)
-    applications = JobApplication.objects.filter(job__posted_by=request.user)
-
-    return render(request, "jobs/recruiter_dashboard.html", {
-        "jobs": jobs,
-        "applications": applications
-    })
+    try:
+        channel_layer = get_channel_layer()
+        if channel_layer is not None:
+            async_to_sync(channel_layer.group_send)(
+                f"user_{user.id}",
+                {
+                    "type": "send_notification",
+                    "message": notif.message,
+                    "url": notif.url,
+                },
+            )
+    except Exception:
+        # Don't block request flow if real-time channel layer is unavailable.
+        pass
+    return notif

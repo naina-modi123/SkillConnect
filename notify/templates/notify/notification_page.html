@@ -1,22 +1,43 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mt-4">
-
-    <h2 class="mb-4">Notifications</h2>
+<div class="container mt-3" style="max-width: 820px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0"><i class="bi bi-bell-fill text-primary me-2"></i>Notifications</h2>
+            <p class="text-muted mb-0">Stay updated on applications, shortlists, and interviews.</p>
+        </div>
+        {% if notifications %}
+            <a href="{% url 'mark_all_read' %}" class="btn btn-outline-primary btn-sm">
+                Mark All as Read
+            </a>
+        {% endif %}
+    </div>
 
     {% if notifications %}
-        <ul class="list-group">
+        <div class="list-group shadow-sm">
             {% for n in notifications %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    {{ n.message }}
-                    <small class="text-muted">{{ n.created_at|date:"M d, Y H:i" }}</small>
-                </li>
+                <div class="list-group-item d-flex justify-content-between align-items-center {% if not n.is_read %}list-group-item-light border-start border-4 border-primary{% endif %}">
+                    <div>
+                        <div class="{% if not n.is_read %}fw-semibold{% endif %}">
+                            {% if not n.is_read %}<span class="badge bg-primary me-2">New</span>{% endif %}
+                            {{ n.message }}
+                        </div>
+                        <small class="text-muted">{{ n.timestamp|date:"M d, Y H:i" }} ({{ n.timestamp|timesince }} ago)</small>
+                    </div>
+                    <div class="ms-3">
+                        <a href="{% url 'mark_as_read' n.id %}" class="btn btn-sm btn-outline-secondary">
+                            {% if n.url %}Open{% else %}Mark Read{% endif %}
+                        </a>
+                    </div>
+                </div>
             {% endfor %}
-        </ul>
+        </div>
     {% else %}
-        <p class="text-muted">No notifications found.</p>
+        <div class="card shadow-sm p-5 text-center">
+            <div class="fs-1 mb-2">🔕</div>
+            <p class="text-muted mb-0">No notifications yet.</p>
+        </div>
     {% endif %}
-
 </div>
 {% endblock %}

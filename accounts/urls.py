@@ -7,9 +7,10 @@ from .views import (
     logout_user,
     freelancer_dashboard,
     recruiter_dashboard,
-    freelancer_profile,
     edit_freelancer_profile,
-    portfolio_view,
+)
+from profiles.views import (
+    freelancer_profile,
     add_project,
     edit_project,
     delete_project,
@@ -17,7 +18,7 @@ from .views import (
 
 urlpatterns = [
     # Home
-    path("", home, name="home"),
+    path("", home, name="accounts_home"),
 
     # Auth & Signup
     path("signup/freelancer/", freelancer_signup, name="freelancer_signup"),
@@ -30,12 +31,12 @@ urlpatterns = [
     path("dashboard/recruiter/", recruiter_dashboard, name="recruiter_dashboard"),
 
     # Freelancer Profile
-    path("freelancer/profile/", freelancer_profile, name="freelancer_profile"),
+    path("freelancer/profile/", freelancer_profile, name="accounts_freelancer_profile"),
     path("freelancer/profile/edit/", edit_freelancer_profile, name="edit_freelancer_profile"),
 
-    # Portfolio Management
-    path("freelancer/portfolio/", portfolio_view, name="portfolio_view"),
-    path("freelancer/portfolio/add/", add_project, name="add_project"),
-    path("freelancer/portfolio/edit/<int:project_id>/", edit_project, name="edit_project"),
-    path("freelancer/portfolio/delete/<int:project_id>/", delete_project, name="delete_project"),
+    # Portfolio Management (delegated to profiles views for consistent ownership checks)
+    path("freelancer/portfolio/", freelancer_profile, name="portfolio_view"),
+    path("freelancer/portfolio/add/", add_project, name="accounts_add_project"),
+    path("freelancer/portfolio/edit/<int:project_id>/", edit_project, name="accounts_edit_project"),
+    path("freelancer/portfolio/delete/<int:project_id>/", delete_project, name="accounts_delete_project"),
 ]

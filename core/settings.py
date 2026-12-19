@@ -20,9 +20,12 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-20z(ut6o&ughgoza(v+1&bsae1xwud**r1&1=ul6o8mth3dg0-'
+SECRET_KEY = os.getenv(
+    "DJANGO_SECRET_KEY",
+    'django-insecure-20z(ut6o&ughgoza(v+1&bsae1xwud**r1&1=ul6o8mth3dg0-'
+)
 
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
 
 ALLOWED_HOSTS = [
     "skillconnect-project.vercel.app",
@@ -149,32 +152,36 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 # ==============================
 # CHANNELS (WebSockets)
 # ==============================
-if os.environ.get("VERCEL"):
-    # Use in-memory channel layer on Vercel
+if os.environ.get("REDIS_URL"):
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [os.environ["REDIS_URL"]],
+            },
+        }
+    }
+else:
     CHANNEL_LAYERS = {
         "default": {
             "BACKEND": "channels.layers.InMemoryChannelLayer",
         }
     }
+
+# ==============================
+# EMAIL SETTINGS
+# ==============================
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = "smtp.gmail.com"
+    EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
+    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 else:
-    # Use Redis locally
-    CHANNEL_LAYERS = {
-        "default": {
-            "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {
-                "hosts": [("127.0.0.1", 6379)],
-            },
-        }
-    }
-# ==============================
-# EMAIL SETTINGS (WORKING)
-# ==============================
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    DEFAULT_FROM_EMAIL = "support@skillconnect.com"
 
-EMAIL_HOST_USER = "YOUR_EMAIL@gmail.com"          # <-- Replace with your email
-EMAIL_HOST_PASSWORD = "YOUR_APP_PASSWORD"          # <-- Replace with Gmail App Password
-
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+LOGIN_URL = "/accounts/login/"

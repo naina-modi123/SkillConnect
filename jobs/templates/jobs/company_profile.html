@@ -1,64 +1,41 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container mt-4" style="max-width: 900px;">
-
-    <div class="card shadow-lg p-4">
-
-        <div class="d-flex align-items-center">
-            
-            <!-- Company Logo -->
-            {% if company.logo %}
-                <img src="{{ company.logo.url }}" 
-                     class="rounded me-3"
-                     style="width: 120px; height: 120px; object-fit: cover;">
-            {% else %}
-                <div class="bg-light rounded d-flex justify-content-center align-items-center me-3"
-                     style="width: 120px; height: 120px; font-size: 40px;">
-                    🏢
-                </div>
-            {% endif %}
-
+<div class="container my-4" style="max-width: 820px;">
+    <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="bg-primary-subtle text-primary rounded d-flex justify-content-center align-items-center"
+                 style="width: 96px; height: 96px; font-size: 40px;">
+                🏢
+            </div>
             <div>
-                <h2 class="fw-bold">{{ company.company_name }}</h2>
-
+                <h2 class="fw-bold mb-1">{{ company.company_name }}</h2>
                 {% if company.location %}
-                    <p class="text-muted mb-1">📍 {{ company.location }}</p>
+                    <p class="text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ company.location }}</p>
                 {% endif %}
-
                 {% if company.website %}
                     <p class="mb-1">
-                        🌐 <a href="{{ company.website }}" target="_blank">
-                            {{ company.website }}
-                        </a>
+                        <i class="bi bi-globe me-1"></i>
+                        <a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a>
                     </p>
                 {% endif %}
-
                 {% if company.team_size %}
-                    <p class="text-muted mb-1">👥 Team Size: {{ company.team_size }}</p>
+                    <p class="text-muted mb-0"><i class="bi bi-people me-1"></i>Team Size: {{ company.team_size }}</p>
                 {% endif %}
             </div>
         </div>
 
         <hr>
 
-        <h4 class="fw-semibold">About Company</h4>
-        <p>
-            {% if company.description %}
-                {{ company.description }}
-            {% else %}
-                <span class="text-muted">No company description added yet.</span>
-            {% endif %}
+        <h5 class="fw-semibold">About Company</h5>
+        <p class="text-muted">
+            {% if company.description %}{{ company.description }}{% else %}No company description added yet.{% endif %}
         </p>
 
-        <div class="text-end">
-            <a href="{% url 'edit_company_profile' %}" class="btn btn-primary">
-                Edit Company Profile
-            </a>
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'recruiter_dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+            <a href="{% url 'edit_company_profile' %}" class="btn btn-primary">Edit Company Profile</a>
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}

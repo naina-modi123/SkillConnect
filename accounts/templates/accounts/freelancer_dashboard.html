@@ -1,216 +1,154 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block content %}
 
-<!-- Dashboard Container -->
-<div class="container mt-5">
-    <div class="card shadow-lg p-4" style="border-radius: 18px;">
+<div class="container mt-3">
+    <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 18px; background: linear-gradient(120deg, #eff6ff, #ecfdf5);">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">Freelancer Dashboard</h2>
+                <p class="text-muted mb-0">Welcome back, <strong>{{ user.username }}</strong>! Track your applications, skills, and recommended jobs.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'freelancer_profile' %}" class="btn btn-primary">My Profile &amp; Skills</a>
+                <a href="{% url 'job_list' %}" class="btn btn-success">Browse Jobs</a>
+            </div>
+        </div>
+    </div>
 
-        <!-- Header Section -->
-        <div class="text-center mb-4">
-            <h2 class="fw-bold" style="font-size: 32px; color: #0d6efd;">
-                Freelancer Dashboard
-            </h2>
-            <p class="text-muted" style="font-size: 18px;">
-                Welcome <strong>{{ user.username }}</strong>! Manage your profile, explore jobs, and track proposals.
-            </p>
+    <!-- Summary Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-3 fw-bold text-primary">{{ applications|length }}</div>
+                <div class="small text-muted">Applications</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-3 fw-bold text-warning">{{ saved_jobs|length }}</div>
+                <div class="small text-muted">Saved Jobs</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-3 fw-bold text-success">{{ interviews|length }}</div>
+                <div class="small text-muted">Interviews</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm p-3 text-center" style="border-radius: 14px;">
+                <div class="fs-3 fw-bold text-info">{{ skills|length }}</div>
+                <div class="small text-muted">Skills Listed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <a href="{% url 'freelancer_profile' %}" class="card border-0 shadow-sm p-3 text-center text-decoration-none text-dark h-100" style="border-radius: 14px;">
+                <i class="bi bi-person-lines-fill fs-3 text-primary mb-1"></i>
+                <span class="fw-semibold">Update Profile</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="{% url 'freelancer_applications' %}" class="card border-0 shadow-sm p-3 text-center text-decoration-none text-dark h-100" style="border-radius: 14px;">
+                <i class="bi bi-file-earmark-text-fill fs-3 text-success mb-1"></i>
+                <span class="fw-semibold">My Applications</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="{% url 'saved_jobs' %}" class="card border-0 shadow-sm p-3 text-center text-decoration-none text-dark h-100" style="border-radius: 14px;">
+                <i class="bi bi-bookmark-fill fs-3 text-warning mb-1"></i>
+                <span class="fw-semibold">Saved Jobs</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="{% url 'my_interviews' %}" class="card border-0 shadow-sm p-3 text-center text-decoration-none text-dark h-100" style="border-radius: 14px;">
+                <i class="bi bi-calendar-check-fill fs-3 text-info mb-1"></i>
+                <span class="fw-semibold">My Interviews</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recommended Jobs -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="fw-bold mb-0"><i class="bi bi-stars text-warning me-1"></i>Recommended For You</h4>
+            <a href="{% url 'job_list' %}" class="small text-primary text-decoration-none">See all jobs →</a>
+        </div>
+        {% if recommended_jobs %}
+            <div class="row g-3">
+                {% for job in recommended_jobs %}
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 14px;">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h6 class="fw-bold mb-1">{{ job.title }}</h6>
+                                {% if job.match_score %}
+                                    <span class="badge bg-success rounded-pill">{{ job.match_score }}% match</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small mb-2">{{ job.company }} · {{ job.location }}</p>
+                            <div class="mb-2">
+                                {% for skill in job.skills.all %}
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill me-1">{{ skill.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'job_detail' job.id %}" class="btn btn-outline-primary btn-sm mt-auto">View Job →</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm p-4 text-center text-muted">
+                Add skills to your profile to unlock personalized job matches!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 14px;">
+                <h5 class="fw-bold mb-3">Recent Applications</h5>
+                {% for app in applications|slice:":5" %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <a href="{% url 'job_detail' app.job.id %}" class="fw-semibold text-decoration-none">{{ app.job.title }}</a>
+                            <div class="small text-muted">{{ app.job.company }}</div>
+                        </div>
+                        <span class="badge rounded-pill
+                            {% if app.status == 'accepted' %}bg-success
+                            {% elif app.status == 'shortlisted' %}bg-info text-dark
+                            {% elif app.status == 'rejected' %}bg-danger
+                            {% else %}bg-warning text-dark{% endif %}">
+                            {{ app.get_status_display }}
+                        </span>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">You haven't applied to any jobs yet.</p>
+                {% endfor %}
+            </div>
         </div>
 
-        <hr>
-
-        <!-- Action Buttons -->
-        <div class="row mt-4">
-
-            <!-- Update Profile -->
-            <div class="col-md-4 mb-3">
-                <a href="{% url 'freelancer_profile' %}" class="btn btn-light w-100 p-3 shadow-sm"
-                   style="border-radius: 12px; border: 1px solid #0d6efd;">
-                    <i class="bi bi-person-lines-fill" style="font-size: 22px; color:#0d6efd;"></i>
-                    <br>
-                    <span class="fw-semibold">Update Profile</span>
-                </a>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 14px;">
+                <h5 class="fw-bold mb-3">Upcoming Interviews</h5>
+                {% for interview in interviews|slice:":5" %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <div class="fw-semibold">{{ interview.job.title }}</div>
+                            <div class="small text-muted">{{ interview.date|date:"M d, Y" }} at {{ interview.time|time:"H:i" }} ({{ interview.get_mode_display }})</div>
+                        </div>
+                        <span class="badge {% if interview.status == 'scheduled' %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                            {{ interview.status|title }}
+                        </span>
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">No interviews scheduled yet.</p>
+                {% endfor %}
             </div>
-
-            <!-- Browse Jobs -->
-            <div class="col-md-4 mb-3">
-                <a href="{% url 'job_list' %}" class="btn btn-light w-100 p-3 shadow-sm"
-                   style="border-radius: 12px; border: 1px solid #198754;">
-                    <i class="bi bi-briefcase-fill" style="font-size: 22px; color:#198754;"></i>
-                    <br>
-                    <span class="fw-semibold">Browse Jobs</span>
-                </a>
-            </div>
-
-            <!-- View Proposals -->
-            <div class="col-md-4 mb-3">
-                <a href="{% url 'freelancer_applications' %}" class="btn btn-light w-100 p-3 shadow-sm"
-                   style="border-radius: 12px; border: 1px solid #ffc107;">
-                    <i class="bi bi-file-earmark-text-fill" style="font-size: 22px; color:#ffc107;"></i>
-                    <br>
-                    <span class="fw-semibold">View Proposals</span>
-                </a>
-            </div>
-
         </div>
-
     </div>
 </div>
-
-<!-- Bootstrap Icons CDN -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-
-<!-- ================= CHATBOT UI ================= -->
-
-<!-- Floating Chat Button -->
-<div id="chatbot-toggle">💬</div>
-
-<!-- Chat Window -->
-<div id="chatbot-box">
-    <div id="chatbot-header">
-        SkillConnect AI
-        <span id="chatbot-close">✖</span>
-    </div>
-
-    <div id="chatbot-messages"></div>
-
-    <div id="chatbot-input-area">
-        <input type="text" id="chatbot-input" placeholder="Ask me anything..." />
-        <button id="chatbot-send">Send</button>
-    </div>
-</div>
-<style>
-#chatbot-toggle {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    background: #0d6efd;
-    color: white;
-    font-size: 22px;
-    padding: 14px;
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: 1000;
-}
-
-#chatbot-box {
-    position: fixed;
-    bottom: 90px;
-    right: 25px;
-    width: 320px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    display: none;
-    flex-direction: column;
-    z-index: 1000;
-}
-
-#chatbot-header {
-    background: #0d6efd;
-    color: white;
-    padding: 10px;
-    font-weight: bold;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-#chatbot-messages {
-    padding: 10px;
-    height: 250px;
-    overflow-y: auto;
-    font-size: 14px;
-}
-
-#chatbot-input-area {
-    display: flex;
-    border-top: 1px solid #ddd;
-}
-
-#chatbot-input {
-    flex: 1;
-    padding: 8px;
-    border: none;
-    outline: none;
-}
-
-#chatbot-send {
-    background: #0d6efd;
-    color: white;
-    border: none;
-    padding: 8px 12px;
-}
-</style>
-<script>
-const toggleBtn = document.getElementById("chatbot-toggle");
-const chatBox = document.getElementById("chatbot-box");
-const closeBtn = document.getElementById("chatbot-close");
-const sendBtn = document.getElementById("chatbot-send");
-const input = document.getElementById("chatbot-input");
-const messages = document.getElementById("chatbot-messages");
-
-toggleBtn.onclick = () => chatBox.style.display = "flex";
-closeBtn.onclick = () => chatBox.style.display = "none";
-
-sendBtn.onclick = sendMessage;
-
-// ENTER key support
-input.addEventListener("keypress", function (e) {
-    if (e.key === "Enter") {
-        sendMessage();
-    }
-});
-
-// ✅ Django-approved CSRF token getter
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== "") {
-        const cookies = document.cookie.split(";");
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + "=")) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-
-function sendMessage() {
-    const text = input.value.trim();
-    if (!text) return;
-
-    messages.innerHTML += `<div><strong>You:</strong> ${text}</div>`;
-    input.value = "";
-    messages.scrollTop = messages.scrollHeight;
-
-    fetch("/chatbot/chat/", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": getCookie("csrftoken")  // 🔥 FIX
-        },
-        body: JSON.stringify({ message: text })
-    })
-    .then(res => res.json())
-    .then(data => {
-        console.log("AI RESPONSE:", data);
-
-        if (data.reply) {
-            messages.innerHTML += `<div><strong>AI:</strong> ${data.reply}</div>`;
-        } else {
-            messages.innerHTML += `<div><strong>AI:</strong> No response received.</div>`;
-        }
-
-        messages.scrollTop = messages.scrollHeight;
-    })
-    .catch(err => {
-        console.error("Chat error:", err);
-        messages.innerHTML += `<div><strong>AI:</strong> Error contacting server.</div>`;
-        messages.scrollTop = messages.scrollHeight;
-    });
-}
-</script>
-
-
 {% endblock %}

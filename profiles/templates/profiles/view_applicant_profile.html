@@ -1,125 +1,89 @@
 {% extends "base.html" %}
 {% block content %}
 
-<style>
-.profile-card {
-    border-radius: 14px;
-    padding: 30px;
-    background: #ffffff;
-    box-shadow: 0px 8px 25px rgba(0,0,0,0.08);
-}
-
-.profile-photo {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #0d6efd;
-}
-</style>
-
-
-<div class="container mt-5">
-    <div class="profile-card">
-
-        <!-- Profile Header -->
-        <div class="text-center mb-4">
-            {% if profile.profile_photo %}
-                <img src="{{ profile.profile_photo.url }}" class="profile-photo mb-3">
-            {% else %}
-                <div style="font-size: 80px;">👤</div>
-            {% endif %}
-
-            <h2 class="fw-bold">{{ profile.full_name }}</h2>
-            <p class="text-muted">@{{ profile.user.username }}</p>
+<div class="container my-4" style="max-width: 960px;">
+    <div class="card shadow-sm border-0 p-4" style="border-radius: 18px;">
+        <div class="text-center mb-3">
+            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width:90px; height:90px; font-size:36px; font-weight:700;">
+                {{ profile.user.username|slice:":1"|upper }}
+            </div>
+            <h2 class="fw-bold mb-0">{{ profile.user.get_full_name|default:profile.user.username }}</h2>
+            <p class="text-muted">@{{ profile.user.username }} · Freelancer</p>
         </div>
 
         <hr>
 
-        <!-- Basic Info -->
-        <h4 class="fw-semibold">Basic Information</h4>
+        <div class="row g-3">
+            <div class="col-md-7">
+                <h5 class="fw-semibold">Bio</h5>
+                <p class="text-muted">{{ profile.bio|default:"No bio available." }}</p>
 
-        <p><strong>Email:</strong> {{ profile.user.email }}</p>
+                <h5 class="fw-semibold mt-3">Skills</h5>
+                {% if skills %}
+                    <div>
+                        {% for entry in skills %}
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 me-1 mb-1">
+                                {{ entry.skill.name }}
+                                {% if entry.is_verified %}
+                                    <i class="bi bi-patch-check-fill text-success"></i>
+                                {% endif %}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small">No skills listed yet.</p>
+                {% endif %}
+            </div>
 
-        <p><strong>Location:</strong>
-            {% if profile.location %}
-                {{ profile.location }}
-            {% else %}
-                <span class="text-muted">Not provided</span>
-            {% endif %}
-        </p>
-
-        <p><strong>Bio:</strong><br>
-            {% if profile.bio %}
-                {{ profile.bio }}
-            {% else %}
-                <span class="text-muted">No bio available.</span>
-            {% endif %}
-        </p>
-
-        <p><strong>Skills:</strong><br>
-            {% if profile.skills %}
-                {{ profile.skills }}
-            {% else %}
-                <span class="text-muted">No skills listed.</span>
-            {% endif %}
-        </p>
-
-        <p><strong>Experience Level:</strong> {{ profile.experience_level|title }}</p>
-        <p><strong>Years of Experience:</strong> {{ profile.years_experience }} years</p>
-        <p><strong>Hourly Rate:</strong> ${{ profile.hourly_rate }}/hr</p>
-
-        <p><strong>Portfolio Link:</strong><br>
-            {% if profile.portfolio_link %}
-                <a href="{{ profile.portfolio_link }}" target="_blank">{{ profile.portfolio_link }}</a>
-            {% else %}
-                <span class="text-muted">No portfolio link provided.</span>
-            {% endif %}
-        </p>
+            <div class="col-md-5">
+                <div class="bg-light rounded p-3">
+                    <p class="mb-2 small"><strong>Email:</strong> {{ profile.user.email|default:"Not provided" }}</p>
+                    <p class="mb-2 small"><strong>Location:</strong> {{ profile.location|default:"Not provided" }}</p>
+                    <p class="mb-2 small"><strong>Experience Level:</strong> {{ profile.get_experience_level_display|default:"Not set" }}</p>
+                    <p class="mb-2 small"><strong>Years of Experience:</strong> {% if profile.years_of_experience is not None %}{{ profile.years_of_experience }} years{% else %}Not set{% endif %}</p>
+                    <p class="mb-2 small"><strong>Hourly Rate:</strong> {% if profile.hourly_rate %}₹{{ profile.hourly_rate }}/hr{% else %}Not set{% endif %}</p>
+                    <p class="mb-2 small"><strong>Availability:</strong> {{ profile.get_availability_display|default:"Not set" }}</p>
+                    <p class="mb-0 small">
+                        <strong>Portfolio:</strong>
+                        {% if profile.portfolio %}
+                            <a href="{{ profile.portfolio }}" target="_blank" rel="noopener">{{ profile.portfolio }}</a>
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
 
         <hr>
 
-        <!-- Portfolio Projects -->
-        <div class="d-flex justify-content-between align-items-center">
-            <h4 class="fw-semibold">Portfolio Projects</h4>
-        </div>
-
-        {% if profile.projects.all %}
-            <div class="row mt-3">
-                {% for project in profile.projects.all %}
-                    <div class="col-md-4 mb-4">
+        <h5 class="fw-semibold mb-3">Portfolio Projects</h5>
+        {% if projects %}
+            <div class="row g-3">
+                {% for project in projects %}
+                    <div class="col-md-4">
                         <div class="card shadow-sm h-100">
-
                             {% if project.image %}
-                                <img src="{{ project.image.url }}" class="card-img-top"
-                                     style="height: 180px; object-fit: cover;">
+                                <img src="{{ project.image.url }}" class="card-img-top" style="height:170px; object-fit:cover;" alt="{{ project.title }}">
                             {% endif %}
-
                             <div class="card-body">
-                                <h5 class="card-title">{{ project.title }}</h5>
-                                <p class="text-muted small">{{ project.description|truncatechars:80 }}</p>
-
+                                <h6 class="card-title fw-bold">{{ project.title }}</h6>
+                                <p class="text-muted small">{{ project.description|truncatechars:100 }}</p>
                                 {% if project.project_link %}
-                                    <a href="{{ project.project_link }}" class="small text-primary" target="_blank">
-                                        View Project →
-                                    </a>
+                                    <a href="{{ project.project_link }}" class="small text-primary" target="_blank" rel="noopener">View Project →</a>
                                 {% endif %}
                             </div>
-
                         </div>
                     </div>
                 {% endfor %}
             </div>
-
         {% else %}
-            <p class="text-muted mt-3">This freelancer has not added any projects.</p>
+            <p class="text-muted">This freelancer has not added any projects yet.</p>
         {% endif %}
 
         <div class="text-center mt-4">
-            <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary">← Back</a>
         </div>
-
     </div>
 </div>
-
 {% endblock %}

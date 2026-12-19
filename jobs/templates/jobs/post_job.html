@@ -47,10 +47,12 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Required Skills</label>
-                {{ form.skills }}
+                <label class="form-label fw-semibold">Required Skills</label>
+                <div class="border rounded p-3 bg-light" style="max-height: 200px; overflow-y: auto;">
+                    {{ form.skills }}
+                </div>
                 <small class="text-muted">
-                    Hold Ctrl (Windows) / Cmd (Mac) to select multiple skills
+                    Check all skills relevant to this job.
                 </small>
             </div>
 

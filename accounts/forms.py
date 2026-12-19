@@ -1,43 +1,45 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from .models import CustomUser, FreelancerProfile, Skill, FreelancerSkill
+from .models import CustomUser, FreelancerProfile, Skill
 
 
-# ---------------------------------------
-# FREELANCER SIGNUP FORM
-# ---------------------------------------
 class FreelancerSignUpForm(UserCreationForm):
     class Meta:
         model = CustomUser
-        fields = ['username', 'email', 'password1', 'password2']
+        fields = ["username", "email", "password1", "password2"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "form-control")
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.role = 'freelancer'
+        user.role = "freelancer"
         if commit:
             user.save()
-            # create freelancer profile automatically
-            FreelancerProfile.objects.create(user=user)
+            FreelancerProfile.objects.get_or_create(user=user)
         return user
 
 
-# ---------------------------------------
-# RECRUITER SIGNUP FORM
-# ---------------------------------------
 class RecruiterSignUpForm(UserCreationForm):
     class Meta:
         model = CustomUser
-        fields = ['username', 'email', 'password1', 'password2']
+        fields = ["username", "email", "password1", "password2"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "form-control")
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.role = 'recruiter'
+        user.role = "recruiter"
         if commit:
             user.save()
         return user
-# ---------------------------------------
-# FREELANCER PROFILE FORM
-# ---------------------------------------
+
+
 class FreelancerProfileForm(forms.ModelForm):
     class Meta:
         model = FreelancerProfile
@@ -55,37 +57,36 @@ class FreelancerProfileForm(forms.ModelForm):
             "bio": forms.Textarea(attrs={
                 "class": "form-control",
                 "rows": 4,
-                "placeholder": "Tell us about yourself"
+                "placeholder": "Tell us about yourself",
             }),
             "location": forms.TextInput(attrs={
-                "class": "form-control"
+                "class": "form-control",
+                "placeholder": "City, Country",
             }),
             "experience_level": forms.Select(attrs={
-                "class": "form-control"
+                "class": "form-select",
             }),
             "years_of_experience": forms.NumberInput(attrs={
                 "class": "form-control",
-                "min": 0
+                "min": 0,
             }),
             "hourly_rate": forms.NumberInput(attrs={
                 "class": "form-control",
-                "min": 0
+                "min": 0,
             }),
-            # 🔥 THIS IS THE FIX
             "availability": forms.Select(attrs={
-                "class": "form-control"
+                "class": "form-select",
             }),
             "portfolio": forms.URLInput(attrs={
-                "class": "form-control"
+                "class": "form-control",
+                "placeholder": "https://your-portfolio.com",
             }),
         }
 
 
-# ---------------------------------------
-# ADD SKILL TO FREELANCER FORM
-# ---------------------------------------
 class FreelancerSkillForm(forms.Form):
     skill = forms.ModelChoiceField(
-        queryset=Skill.objects.all(),
-        empty_label="Select Skill"
+        queryset=Skill.objects.all().order_by("name"),
+        empty_label="Select Skill",
+        widget=forms.Select(attrs={"class": "form-select"}),
     )

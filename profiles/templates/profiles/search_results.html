@@ -1,13 +1,83 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container py-5">
-    <h2 class="fw-bold">Search Results</h2>
-    <p>You searched for: <strong>{{ query }}</strong></p>
-
-    <div class="mt-4">
-        <p>(Search results will appear here later.)</p>
+<div class="container py-3">
+    <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 16px;">
+        <h2 class="fw-bold mb-2">Search Results</h2>
+        <form method="get" action="{% url 'global_search' %}" class="row g-2">
+            <div class="col-md-10">
+                <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Search jobs, skills, companies, or freelancers...">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">Search</button>
+            </div>
+        </form>
+        {% if query %}
+            <p class="text-muted mt-2 mb-0">Showing matches for <strong>"{{ query }}"</strong></p>
+        {% endif %}
     </div>
-</div>
 
+    {% if query %}
+        <!-- Matching Jobs -->
+        <h4 class="fw-bold mb-3"><i class="bi bi-briefcase me-1 text-primary"></i>Jobs ({{ jobs|length }})</h4>
+        {% if jobs %}
+            <div class="row g-3 mb-5">
+                {% for job in jobs %}
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100 border-0 p-3" style="border-radius: 14px;">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+                                    <p class="text-muted small mb-2">{{ job.company }} · {{ job.location }}</p>
+                                </div>
+                                <span class="badge bg-info text-dark">{{ job.get_job_type_display }}</span>
+                            </div>
+                            {% if job.salary %}
+                                <p class="small mb-2"><strong>Salary:</strong> ₹{{ job.salary }}</p>
+                            {% endif %}
+                            <div class="mb-3">
+                                {% for skill in job.skills.all %}
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill me-1">{{ skill.name }}</span>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'job_detail' job.id %}" class="btn btn-outline-primary btn-sm mt-auto">View Details →</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted mb-5">No matching jobs found.</p>
+        {% endif %}
+
+        <!-- Matching Freelancers -->
+        <h4 class="fw-bold mb-3"><i class="bi bi-people me-1 text-success"></i>Freelancers ({{ freelancers|length }})</h4>
+        {% if freelancers %}
+            <div class="row g-3">
+                {% for profile in freelancers %}
+                    <div class="col-md-4">
+                        <div class="card shadow-sm h-100 border-0 p-3" style="border-radius: 14px;">
+                            <h5 class="fw-bold mb-1">{{ profile.user.get_full_name|default:profile.user.username }}</h5>
+                            <p class="text-muted small mb-2">{{ profile.location|default:"Location not specified" }}</p>
+                            <p class="small text-muted">{{ profile.bio|truncatechars:100|default:"No bio provided." }}</p>
+                            <div class="mb-3">
+                                {% for entry in profile.freelancer_skills.all %}
+                                    <span class="badge bg-success-subtle text-success rounded-pill me-1">{{ entry.skill.name }}</span>
+                                {% endfor %}
+                            </div>
+                            {% if user.is_authenticated and user.role == "recruiter" %}
+                                <a href="{% url 'view_applicant_profile' profile.user.id %}" class="btn btn-outline-success btn-sm mt-auto">View Profile →</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">No matching freelancers found.</p>
+        {% endif %}
+    {% else %}
+        <div class="text-center text-muted py-4">
+            Enter a skill, job title, or keyword above to search SkillConnect.
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

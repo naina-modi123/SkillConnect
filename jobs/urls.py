@@ -5,6 +5,7 @@ from .views import (
     job_detail,
     apply_job,
     manage_applicants,
+    shortlist_application,
     accept_application,
     reject_application,
     freelancer_applications,
@@ -20,7 +21,6 @@ from .views import (
     schedule_interview,
     my_interviews,
     cancel_interview,
-    delete_job,
 )
 
 urlpatterns = [
@@ -36,6 +36,7 @@ urlpatterns = [
 
     # Applicants
     path("applicants/<int:job_id>/", manage_applicants, name="manage_applicants"),
+    path("applicant/shortlist/<int:application_id>/", shortlist_application, name="shortlist_application"),
     path("applicant/accept/<int:application_id>/", accept_application, name="accept_application"),
     path("applicant/reject/<int:application_id>/", reject_application, name="reject_application"),
 
@@ -56,13 +57,11 @@ urlpatterns = [
     path("saved/", saved_jobs, name="saved_jobs"),
 
     # Dashboards
-    path("dashboard/", recruiter_dashboard, name="recruiter_dashboard"),
-    path("freelancer/dashboard/", freelancer_dashboard, name="freelancer_dashboard"),
+    path("dashboard/", recruiter_dashboard, name="jobs_recruiter_dashboard"),
+    path("freelancer/dashboard/", freelancer_dashboard, name="jobs_freelancer_dashboard"),
 
     # Interview System
     path("interview/schedule/<int:application_id>/", schedule_interview, name="schedule_interview"),
     path("interviews/my/", my_interviews, name="my_interviews"),
     path("interview/cancel/<int:interview_id>/", cancel_interview, name="cancel_interview"),
-    path("interviews/my/", my_interviews, name="my_interviews"),
-
 ]

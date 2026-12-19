@@ -1,51 +1,53 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="text-primary fw-bold">📅 My Interviews</h2>
+<div class="container mt-3" style="max-width: 900px;">
+    <h2 class="text-primary fw-bold mb-1">📅 My Interviews</h2>
     <p class="text-muted">All your upcoming and past interviews</p>
     <hr>
 
     {% if interviews %}
         {% for interview in interviews %}
-            <div class="card shadow-sm mb-3 p-3">
-
-                <h5 class="fw-bold">
-                    {{ interview.job.title }}
-                </h5>
-
-                <p>
-                    <strong>Date:</strong> {{ interview.date }} <br>
-                    <strong>Time:</strong> {{ interview.time }} <br>
-                    <strong>Mode:</strong> {{ interview.get_mode_display }} <br>
-                    
-                    {% if interview.mode == "online" %}
-                        <strong>Meeting Link:</strong>
-                        <a href="{{ interview.meeting_link }}" target="_blank">
-                            Join Meeting
-                        </a>
-                        <br>
-                    {% endif %}
-
-                    <strong>Status:</strong>
+            <div class="card border-0 shadow-sm mb-3 p-4" style="border-radius: 14px;">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <h5 class="fw-bold mb-1">{{ interview.job.title }} <span class="text-muted fw-normal fs-6">— {{ interview.job.company }}</span></h5>
                     {% if interview.status == "scheduled" %}
-                        <span class="badge bg-success">Scheduled</span>
-                    {% elif interview.status == "cancelled" %}
-                        <span class="badge bg-danger">Cancelled</span>
+                        <span class="badge bg-success rounded-pill px-3 py-2">Scheduled</span>
+                    {% else %}
+                        <span class="badge bg-danger rounded-pill px-3 py-2">Cancelled</span>
                     {% endif %}
-                </p>
+                </div>
 
-                {% if interview.message %}
-                    <p><strong>Message from recruiter:</strong> {{ interview.message }}</p>
+                <div class="small mt-2">
+                    {% if user.role == "recruiter" %}
+                        <p class="mb-1"><strong>Candidate:</strong> {{ interview.freelancer.user.username }}</p>
+                    {% else %}
+                        <p class="mb-1"><strong>Recruiter:</strong> {{ interview.recruiter.username }}</p>
+                    {% endif %}
+                    <p class="mb-1"><strong>Date:</strong> {{ interview.date|date:"M d, Y" }} · <strong>Time:</strong> {{ interview.time|time:"H:i" }}</p>
+                    <p class="mb-1"><strong>Mode:</strong> {{ interview.get_mode_display }}</p>
+                    {% if interview.meeting_link %}
+                        <p class="mb-1">
+                            <strong>Meeting Link:</strong>
+                            <a href="{{ interview.meeting_link }}" target="_blank" rel="noopener">{{ interview.meeting_link }}</a>
+                        </p>
+                    {% endif %}
+                    {% if interview.message %}
+                        <p class="mb-0 text-muted"><strong>Message:</strong> {{ interview.message }}</p>
+                    {% endif %}
+                </div>
+
+                {% if user.role == "recruiter" and interview.status == "scheduled" %}
+                    <div class="mt-3">
+                        <a href="{% url 'cancel_interview' interview.id %}" class="btn btn-outline-danger btn-sm">Cancel Interview</a>
+                    </div>
                 {% endif %}
-
             </div>
         {% endfor %}
     {% else %}
-        <p class="text-muted text-center mt-4">You have no interviews yet.</p>
+        <div class="card border-0 shadow-sm p-5 text-center">
+            <p class="text-muted mb-0">No interviews scheduled yet.</p>
+        </div>
     {% endif %}
-
 </div>
-
 {% endblock %}
